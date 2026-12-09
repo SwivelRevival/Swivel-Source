@@ -74,7 +74,8 @@ class FfmpegProcess
 		_ffmpeg.addEventListener(NativeProcessExitEvent.EXIT, onFfmpegExit);
 		_ffmpeg.start(startupInfo);
 	}
-	
+
+	//Shouldn't this be win 64 and mac64? Or does it need to be written like this?
 	private function getFfmpegExecutable() : File {
 		var ffmpegFile = _ffmpegFolder;
 		switch( flash.system.Capabilities.os.split(" ")[0] ) {
@@ -132,7 +133,8 @@ class FfmpegProcess
 
 class FfmpegEncoder extends FfmpegProcess
 {
-	
+
+	//Get rid of Vorbis and maybe WMA for Opus, Flac and Wav while updating AAC.
 	public static var AUDIO_CODECS : Array<AudioCodec> = [
 		{label: "AAC", codec: "aac", supportsBitRate: true},
 		{label: "Raw PCM 16-bit", codec: "pcm_s16le", supportsBitRate: false},
@@ -140,7 +142,8 @@ class FfmpegEncoder extends FfmpegProcess
 		{label: "Vorbis", codec: "libvorbis", supportsBitRate: true},
 		{label: "Windows Media Audio", codec: "wmav2", supportsBitRate: true},
 	];
-	
+
+	//Rip out all but H.264 and include H.265, VP9, AV1 and whatever other audio encoders you think could be kept.  Windows should use Vulkan.
 	public static var PRESETS : Array<VideoPreset> = [
 		{label: "H.264 High", fileFormat: "mp4", codec: "libx264", supportsBitRate: true, extraParameters: ["-preset","slow","-pix_fmt","yuv420p"], supportedAudioCodecs: [AUDIO_CODECS[0], AUDIO_CODECS[2]]},
 		{label: "H.264 Main", fileFormat: "mp4", codec: "libx264", supportsBitRate: true, extraParameters: ["-preset","slow","-profile:v","main","-pix_fmt","yuv420p"], supportedAudioCodecs: [AUDIO_CODECS[0], AUDIO_CODECS[2]]},
@@ -229,7 +232,8 @@ class FfmpegEncoder extends FfmpegProcess
 		
 		super( params );
 	}
-	
+
+	//Same as above.
 	private override function getFfmpegExecutable() : File {
 		var ffmpegFile = FfmpegProcess._ffmpegFolder;
 		switch( flash.system.Capabilities.os.split(" ")[0] ) {
