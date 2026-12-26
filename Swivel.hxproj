@@ -4,7 +4,7 @@
   <output>
     <movie outputType="Application" />
     <movie input="" />
-    <movie path="bin\Swivel.swf" />
+    <movie path="bin/Swivel.swf" />
     <movie fps="30" />
     <movie width="930" />
     <movie height="590" />
@@ -16,8 +16,8 @@
   <!-- Other classes to be compiled into your SWF -->
   <classpaths>
     <class path="src" />
-    <class path="huey\src" />
-    <class path="lib\format" />
+    <class path="huey/src" />  <!-- Test / to see if they work better with Mac Port -->
+    <class path="lib/format" />
   </classpaths>
   <!-- Build options -->
   <build>
@@ -25,8 +25,7 @@
     <option flashStrict="True" />
     <option noInlineOnDebug="False" />
     <option mainClass="com.newgrounds.swivel.Swivel" />
-    <option enabledebug="True" />
-    <option additional="-swf-version 51.5" />
+    <option enabledebug="True" />  <!-- Make false on main repo -->
   </build>
   <!-- haxelib libraries -->
   <haxelib>
@@ -34,11 +33,11 @@
   </haxelib>
   <!-- Class files to compile (other referenced classes will automatically be included) -->
   <compileTargets>
-    <compile path="src\com\newgrounds\swivel\Swivel.hx" />
+    <compile path="src/com/newgrounds/swivel/Swivel.hx" />
   </compileTargets>
   <!-- Assets to embed into the output SWF -->
   <library>
-    <asset path="assets\SwivelFonts.swf" />
+    <asset path="assets/SwivelFonts.swf" />
   </library>
   <!-- Paths to exclude from the Project Explorer tree -->
   <hiddenPaths>
@@ -47,7 +46,7 @@
   <!-- Executed before build -->
   <preBuildCommand />
   <!-- Executed after build -->
-  <postBuildCommand alwaysRun="False" />
+  <postBuildCommand alwaysRun="False" />  <!-- See if this and line 52 can be removed -->
   <!-- Other project options -->
   <options>
     <option showHiddenPaths="False" />
