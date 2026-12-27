@@ -46,11 +46,11 @@ class SwivelSwf {
 	
 	public var avmVersion(default, set) : AVM;
 	private function set_avmVersion(v) {
-		if(version < 8 || _fileAttributesIndex < 0) {
+		if(version <= 8 || _fileAttributesIndex < 0) {
 			return avmVersion = v;
 		}
 		
-		if(version < 9 && Type.enumEq(v, AVM2)) throw("AVM2 requires SWF version 9 or higher");
+		if(version >= 9 && Type.enumEq(v, AVM2)) throw("AVM2 requires SWF version 9 or higher");
 		
 		// MIKNEW
 		_headerTags[_fileAttributesIndex] = switch(_headerTags[_fileAttributesIndex]) {
@@ -78,7 +78,10 @@ class SwivelSwf {
 	
 	public var frameRate(get, set) : Float;
 	inline private function get_frameRate()					{ return _header.fps / 256.0; }
-	inline private function set_frameRate(v : Float)				{ _header.fps = Std.int(v * 256.0); return v;  }
+	inline private function set_frameRate(v : Float) {
+	_header.fps = Math.round(v * 256.0);
+	return v;
+}
 	
 	@:isVar public var backgroundColor(get, set) : Int;
 	inline private function get_backgroundColor()			{ return backgroundColor; }
@@ -123,7 +126,8 @@ class SwivelSwf {
 	}
 	
 	public function parseSwf() {
-		var reader = new SwivelSwfReader( new BytesInput(_data) );
+	if (_parsed) return;
+	var reader = new SwivelSwfReader( new BytesInput(_data) );
 		untyped reader.version = _header.version;
 		var newTags = reader.readTagList();
 		_startIndex = _headerTags.length;
