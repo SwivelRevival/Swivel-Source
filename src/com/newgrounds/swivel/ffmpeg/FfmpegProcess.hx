@@ -49,10 +49,10 @@ class FfmpegProcess
 				var xml = Xml.parse(xmlData).firstElement();
 				var fast = new haxe.xml.Access( xml );
 				_ffmpegFolder = File.applicationDirectory.resolvePath( fast.node.ffmpegPath.innerData );
-			} catch (e:Dynamic) {
-				_ffmpegFolder = File.applicationDirectory.resolvePath("ffmpeg/win32");
-			}
-		}
+			} catch (e : Dynamic) {
+		Logger.log("FfmpegLog", "ffmpegPath not in descriptor, using default: " + e + "\n");
+		return File.applicationDirectory.resolvePath("ffmpeg/" + platformFolder());
+}
 		_closed = false;
 		
 		
@@ -75,24 +75,17 @@ class FfmpegProcess
 		_ffmpeg.start(startupInfo);
 	}
 
-	//Shouldn't this be win 64 and mac64? Or does it need to be written like this?
+	//Making a few changes, if you find a better solution, use those.
 	private function getFfmpegExecutable() : File {
 		var ffmpegFile = _ffmpegFolder;
 		switch( flash.system.Capabilities.os.split(" ")[0] ) {
-			case "Windows":
-				#if win32
-					ffmpegFile = ffmpegFile.resolvePath("ffmpeg.exe");
-				#else
-					ffmpegFile = ffmpegFile.resolvePath("ffmpeg.exe");
-				#end
-			case "Mac":
-				#if mac32
-					ffmpegFile = ffmpegFile.resolvePath("ffmpeg");
-				#else
-					ffmpegFile = ffmpegFile.resolvePath("ffmpeg");
-				#end
-			default:			throw "Unsupported OS";
-		}
+			private function executableName() : String {
+	return switch (osName()) {
+		case "Windows": "ffmpeg.exe";
+		case "Mac": "ffmpeg";
+		default: throw "Unsupported OS: " + Capabilities.os;
+	}
+}
 		return ffmpegFile;
 	}
 	
@@ -134,7 +127,7 @@ class FfmpegProcess
 class FfmpegEncoder extends FfmpegProcess
 {
 
-	//Get rid of Vorbis and maybe WMA for Opus, Flac and Wav while updating AAC.
+	//Get rid of Vorbis and maybe WMA for Opus, add Flac and Wav while updating AAC.
 	public static var AUDIO_CODECS : Array<AudioCodec> = [
 		{label: "AAC", codec: "aac", supportsBitRate: true},
 		{label: "Raw PCM 16-bit", codec: "pcm_s16le", supportsBitRate: false},
@@ -168,7 +161,7 @@ class FfmpegEncoder extends FfmpegProcess
 	private var _isWindows : Bool;
 
 	private var _frameQueue : Array<ByteArray>;
-	inline private static var FRAME_QUEUE_SIZE : Int = 2;
+	private static final FRAME_QUEUE_SIZE : Int = 2;
 	
 	public var onFrameReceived(default, null) : Dispatcher<Dynamic>;
 	
@@ -214,7 +207,7 @@ class FfmpegEncoder extends FfmpegProcess
 			params.push("-b:v");
 			params.push(Std.string(videoBitRate));
 		} else if(preset.supportsBitRate) {
-			params.push("-q");
+			params.push("-q:v");
 			params.push("0");
 		}
 		
@@ -238,19 +231,11 @@ class FfmpegEncoder extends FfmpegProcess
 		var ffmpegFile = FfmpegProcess._ffmpegFolder;
 		switch( flash.system.Capabilities.os.split(" ")[0] ) {
 			case "Windows":
-				_isWindows = true;
-				#if win32
-					ffmpegFile = ffmpegFile.resolvePath("redirecter.exe");
-				#else
-					ffmpegFile = ffmpegFile.resolvePath("redirecter.exe");
-				#end
+	_isWindows = true;
+	ffmpegFile = ffmpegFile.resolvePath("redirecter.exe");  //Change to ffmpeg when updated
 			case "Mac":
-				_isWindows = false;
-				#if mac32
-					ffmpegFile = ffmpegFile.resolvePath("ffmpeg");
-				#else
-					ffmpegFile = ffmpegFile.resolvePath("ffmpeg");
-				#end
+	_isWindows = false;
+	ffmpegFile = ffmpegFile.resolvePath("ffmpeg");
 			default:			throw "Unsupported OS";
 		}
 		return ffmpegFile;
